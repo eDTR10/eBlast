@@ -24,7 +24,7 @@ export default function AddGcsModal({
   // Editing a GC puts its link back in the box.
   const wasEditing = useRef(false);
   useEffect(() => {
-    if (editing) { setRaw(editing.name ? editing.name + ', ' + editing.link : editing.link); setError(''); }
+    if (editing) { setRaw(editing.link); setError(''); }
     else if (wasEditing.current) setRaw('');
     wasEditing.current = !!editing;
   }, [editing]);

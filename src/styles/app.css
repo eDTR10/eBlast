@@ -348,3 +348,4 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .acc-body .list{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));max-height:min(720px,calc(100vh - 220px))}
 .note-box{margin:0 0 14px;padding:10px 14px;border-radius:12px;font-size:14px;background:var(--warnbg);color:var(--ink);border-left:4px solid var(--warn)}
 @media(max-width:1020px){.sticky{position:static}.acc-body .filters{grid-template-columns:1fr 1fr}.acc-sum{display:none}}
+.bubble a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}

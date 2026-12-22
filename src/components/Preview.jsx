@@ -1,5 +1,12 @@
 import { missingFor, plural } from '../lib/links.js';
 
+// Web links show as links, like Messenger does.
+function linkify(text) {
+  return text.split(/((?:https?:\/\/|www\.)[^\s<>"]+)/gi).map((p, i) => (i % 2
+    ? <a key={i} href={/^www\./i.test(p) ? 'https://' + p : p} target="_blank" rel="noreferrer noopener">{p}</a>
+    : p));
+}
+
 // Step 2: exactly what one GC will receive.
 export default function Preview({ gcs, gcId, onGcId, messageFor, textFor, split, files, date }) {
   const gc = gcs.find(v => v.id === gcId) || gcs.find(v => v.on !== false) || gcs[0];
@@ -27,7 +34,7 @@ export default function Preview({ gcs, gcId, onGcId, messageFor, textFor, split,
           <span>{[gc?.province, gc?.version, gc?.system !== gc?.version && gc?.system].filter(Boolean).join(' · ') || 'Messenger'}</span>
         </div>
         {text
-          ? <div className="bubble">{text}</div>
+          ? <div className="bubble">{linkify(text)}</div>
           : <p className="mute empty-bubble">{split && gc ? `No ${gc.version || 'version'} message written yet. Nothing would be sent to this GC.` : 'Your message appears here as you write it.'}</p>}
         {files.length > 0 && <div className="bubble files">{plural(files.length, 'attachment')}: {files.map(f => f.name).join(', ')}</div>}
       </div>

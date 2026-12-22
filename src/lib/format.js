@@ -11,7 +11,9 @@ const STYLES = {
 };
 export const STYLE_NAMES = [...Object.keys(STYLES), 'strike'];
 
-const SKIP = /(\{[a-z]+\}|@LGU)/gi; // placeholders stay plain so they are still filled in
+// Placeholders and web links stay plain: a styled link would no longer be a link.
+export const URL_RE = /(?:https?:\/\/|www\.)[^\s<>"]+/gi;
+const SKIP = /(\{[a-z]+\}|@LGU|(?:https?:\/\/|www\.)[^\s<>"]+)/gi;
 const STRIKE = '̶';
 
 // Plain letter for every styled letter, to switch a style off again.
