@@ -351,3 +351,9 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .bubble a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
 .fmt-sep{width:1px;align-self:stretch;background:var(--line,#8884);margin:2px 4px}
 .fmt-btn:disabled{opacity:.4;cursor:default}
+.install-steps{margin:4px 0;padding:0;list-style:none;counter-reset:st;display:grid;gap:12px}
+.install-steps li{counter-increment:st;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.install-steps li::before{content:counter(st);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-weight:700;font-size:13px}
+.install-steps li>*:not(:first-child){grid-column:2}
+.install-steps .btn{display:inline-block;justify-self:start;padding:9px 16px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer}
+.install-steps .btn.red{background:var(--red,#e11d48);border-color:transparent;color:#fff}

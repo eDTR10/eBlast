@@ -30,13 +30,28 @@ export default function SendPanel({
 
       <p className="note-box"><b>Before you send:</b> the Facebook account eBlast uses must be <b>inside every group chat</b> you send to. If it is not, that GC cannot be found and fails with &quot;Not in this GC&quot;; add the account to it, then Resend.</p>
 
-      {online === false && (
+      {online === false && hosted && (
+        <div className="setupbox install">
+          <p><b>One-time setup: install the eBlast app</b></p>
+          <p className="mute">This page only shows the screen. Sending happens from a small app on your computer. Installing takes about a minute and only needs to be done once.</p>
+          <ol className="install-steps">
+            <li>
+              <span>Click <b>Download Installer</b>.</span>
+              <a className="red btn" href={import.meta.env.BASE_URL + 'eBlast-Installer.bat'} download="eBlast-Installer.bat">Download Installer</a>
+            </li>
+            <li><span>Open the downloaded file and let it finish. If Windows or your browser warns about it, choose <b>Keep</b> / <b>Run anyway</b>.</span></li>
+            <li>
+              <span>When it says <b>Done</b>, click <b>REFRESH</b>.</span>
+              <button type="button" className="btn" onClick={() => location.reload()}>REFRESH</button>
+            </li>
+          </ol>
+          <p className="mute">Windows only for now. This page also reconnects by itself once the app is running.</p>
+        </div>
+      )}
+      {online === false && !hosted && (
         <div className="setupbox">
           <p><b>The eBlast app is not running on this computer</b></p>
-          <p className="mute">
-            {hosted ? 'This page only shows the screen; sending happens from a small app on your computer. ' : ''}
-            Start it with <code>npm start</code> in the eBlast folder. This page then reconnects.
-          </p>
+          <p className="mute">Start it with <code>npm start</code> in the eBlast folder. This page then reconnects.</p>
         </div>
       )}
 

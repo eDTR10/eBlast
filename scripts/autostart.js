@@ -33,7 +33,7 @@ function running() {
 const mode = process.argv[2];
 
 if (mode === 'on') {
-  if (!fs.existsSync(path.join(root, 'dist', 'index.html'))) { console.log('Build first: npm run build'); process.exit(1); }
+  // No dist folder is fine: the hosted page (github.io) only needs the app's server.
   fs.mkdirSync(logDir, { recursive: true });
   const cmd = `cmd /c cd /d "${root}" && set NO_OPEN=1&& set PORT=${port}&& "${process.execPath}" server/index.js >> "${log}" 2>&1`;
   fs.writeFileSync(script, [
