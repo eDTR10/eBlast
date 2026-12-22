@@ -1,5 +1,5 @@
-// npm run deploy ["commit message"]: builds (to catch errors), commits any changes, pushes to GitHub.
-// The push starts the GitHub Actions workflow, which builds again and publishes the site.
+// npm run deploy ["commit message"]: builds, commits any changes, pushes the code, then publishes the built site
+// to the gh-pages branch. In GitHub: Settings > Pages > Source: Deploy from a branch > gh-pages / (root).
 import { spawnSync } from 'node:child_process';
 
 const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', ...opts });
@@ -21,6 +21,9 @@ if (out(['status', '--porcelain'])) {
 step('Pushing to GitHub (' + branch + ')');
 if (run('git', ['push', '-u', 'origin', branch]).status) fail('Push failed. Sign in to GitHub in this terminal (for example with "gh auth login"), then run deploy again.');
 
+step('Publishing the site to the gh-pages branch');
+if (run('npx', ['gh-pages', '-d', 'dist', '--dotfiles', '-m', 'Deploy site']).status) fail('Publishing the site failed. See the message above.');
+
 const repo = out(['remote', 'get-url', 'origin']).match(/github\.com[/:]([^/]+)\/([^/.]+)/);
-console.log('\n✓ Pushed. GitHub is building the site now.');
-if (repo) console.log(`  Progress: https://github.com/${repo[1]}/${repo[2]}/actions\n  Site:     https://${repo[1].toLowerCase()}.github.io/${repo[2]}/`);
+console.log('\n✓ Pushed. The site is published; GitHub Pages updates in about a minute.');
+if (repo) console.log(`  Site:     https://${repo[1].toLowerCase()}.github.io/${repo[2]}/`);
