@@ -9,8 +9,7 @@ automatic GC collecting, a Google Sheet of LGUs, and separate V1 / V2 messages.
     npm install          (first time only)
     npm start            builds the page the first time, then opens http://localhost:3000
 
-Or double-click `setup.bat` once: it installs, builds and makes eBlast start by itself (hidden) each time
-you log in to Windows. Stop that with `npm run autostart:off`.
+To make it start by itself each time you log in to Windows, run `npm run autostart:on` (stop it with `npm run autostart:off`).
 
 Needs Node 20+ and a Chromium browser (Edge, Chrome, Brave, Vivaldi or Opera). eBlast opens the same browser you opened the page in, with its own saved Facebook login per browser. A web page cannot control tabs you already have open, so it opens its own window. Firefox and Safari cannot be driven; Edge or Chrome is used instead.
 
@@ -87,7 +86,6 @@ One at a time still works: **Open** on a GC copies the message and opens the GC,
       index.html            page shell for Vite
       vite.config.js        React plugin; /api proxy to the server in development
       config.json           speed, blockMedia, allowedOrigins, profileDir
-      setup.bat             one-click setup for Windows
       public/               favicon
       scripts/
         dev.js              npm run dev: server + Vite

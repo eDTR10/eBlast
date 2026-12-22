@@ -72,7 +72,7 @@ export function GuideDialog({ open, onClose }) {
         </section>
         <section>
           <h3>Start by itself, or stop it</h3>
-          <p className="mute">Run <code>setup.bat</code> once and eBlast starts hidden each time you log in to Windows. In the eBlast folder, <code>npm run autostart:off</code> stops it and removes the auto-start.</p>
+          <p className="mute">In the eBlast folder, <code>npm run autostart:on</code> makes eBlast start hidden each time you log in to Windows, and <code>npm run autostart:off</code> stops it and removes the auto-start.</p>
         </section>
       </div>
     </Modal>
