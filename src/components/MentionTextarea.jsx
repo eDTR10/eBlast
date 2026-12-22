@@ -20,7 +20,7 @@ function caretXY(ta, pos) {
 const MENU_WIDTH = 280;
 
 // The message box. Typing @ shows "@LGU" (each GC gets its own name there) and the names in your list.
-export default function MentionTextarea({ value, onChange, names }) {
+export default function MentionTextarea({ value, onChange, names, onUndo, onRedo, onProgrammatic }) {
   const ta = useRef(null);
   const [menu, setMenu] = useState(null); // { start, end, query, x, y } while the menu is open
   const [index, setIndex] = useState(0);
@@ -47,6 +47,7 @@ export default function MentionTextarea({ value, onChange, names }) {
     const o = options[i];
     if (!menu || !o) return;
     const el = ta.current;
+    onProgrammatic?.();
     el.setRangeText(o.text + ' ', menu.start, menu.end, 'end');
     onChange(el.value);
     setMenu(null);
@@ -54,12 +55,18 @@ export default function MentionTextarea({ value, onChange, names }) {
   }
 
   function onKeyDown(e) {
+    // Ctrl/Cmd+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes (the message keeps its own history).
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' || k === 'y') { e.preventDefault(); (k === 'y' || e.shiftKey ? onRedo : onUndo)?.(); setMenu(null); return; }
+    }
     // Enter on a bullet or numbered line continues the list.
     if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !(menu && options.length)) {
       const el = ta.current;
       const c = el.selectionStart === el.selectionEnd && continueList(el.value, el.selectionStart);
       if (c) {
         e.preventDefault();
+        onProgrammatic?.();
         el.setRangeText(c.insert, c.from, c.to, 'end');
         onChange(el.value);
         return;

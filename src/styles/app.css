@@ -349,3 +349,5 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .note-box{margin:0 0 14px;padding:10px 14px;border-radius:12px;font-size:14px;background:var(--warnbg);color:var(--ink);border-left:4px solid var(--warn)}
 @media(max-width:1020px){.sticky{position:static}.acc-body .filters{grid-template-columns:1fr 1fr}.acc-sum{display:none}}
 .bubble a{color:inherit;text-decoration:underline;overflow-wrap:anywhere}
+.fmt-sep{width:1px;align-self:stretch;background:var(--line,#8884);margin:2px 4px}
+.fmt-btn:disabled{opacity:.4;cursor:default}

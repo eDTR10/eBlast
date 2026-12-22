@@ -1,6 +1,7 @@
 import { plainText, toggleList, toggleStyle } from '../lib/format.js';
 import { PLACEHOLDERS, todayInput } from '../lib/links.js';
 import Attachments from './Attachments.jsx';
+import useHistory from '../hooks/useHistory.js';
 import MentionTextarea from './MentionTextarea.jsx';
 
 const FORMATS = [
@@ -19,11 +20,14 @@ export default function MessageBuilder({
   text, onText, names, files, onFiles, sending, say, automation,
   date, onDate, split, onSplit, tab, onTab, tabLocked, audience, versionCounts, texts,
 }) {
+  const history = useHistory(text, onText, split ? tab : 'all');
+
   // Formats the selected text (or, for lists, the lines it touches).
   function format(kind) {
     const el = document.getElementById('message');
     if (!el) return;
     let { selectionStart: s, selectionEnd: e, value } = el;
+    if (!(kind !== 'bullet' && kind !== 'number' && kind !== 'plain' && s === e)) history.mark();
     if (kind === 'bullet' || kind === 'number') {
       s = value.lastIndexOf('\n', s - 1) + 1; // whole lines
       const nl = value.indexOf('\n', e);
@@ -43,6 +47,7 @@ export default function MessageBuilder({
   // Puts a placeholder where the cursor is in the message box.
   function insert(tag) {
     const el = document.getElementById('message');
+    history.mark();
     if (!el) return onText(text + tag);
     el.setRangeText(tag, el.selectionStart ?? text.length, el.selectionEnd ?? text.length, 'end');
     onText(el.value);
@@ -72,8 +77,11 @@ export default function MessageBuilder({
         {FORMATS.map(f => (
           <button key={f.kind} type="button" className="fmt-btn" title={f.title} aria-label={f.title} onMouseDown={e => e.preventDefault()} onClick={() => format(f.kind)}>{f.label}</button>
         ))}
+        <span className="fmt-sep" aria-hidden="true" />
+        <button type="button" className="fmt-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled={!history.canUndo} onMouseDown={e => e.preventDefault()} onClick={() => { history.undo(); document.getElementById('message')?.focus(); }}>↶ Undo</button>
+        <button type="button" className="fmt-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled={!history.canRedo} onMouseDown={e => e.preventDefault()} onClick={() => { history.redo(); document.getElementById('message')?.focus(); }}>↷ Redo</button>
       </div>
-      <MentionTextarea value={text} onChange={onText} names={names} />
+      <MentionTextarea value={text} onChange={onText} names={names} onUndo={history.undo} onRedo={history.redo} onProgrammatic={history.mark} />
 
       <div className="chips" role="group" aria-label="Insert a placeholder">
         <span className="mute">Insert:</span>
