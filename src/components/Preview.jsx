@@ -2,7 +2,7 @@ import { missingFor, plural } from '../lib/links.js';
 
 // Web links show as links, like Messenger does.
 function linkify(text) {
-  return text.split(/((?:https?:\/\/|www\.)[^\s<>"]+)/gi).map((p, i) => (i % 2
+  return text.split(/((?:https?:\/\/|www\.)[^\s<>"{}]+)/gi).map((p, i) => (i % 2
     ? <a key={i} href={/^www\./i.test(p) ? 'https://' + p : p} target="_blank" rel="noreferrer noopener">{p}</a>
     : p));
 }
