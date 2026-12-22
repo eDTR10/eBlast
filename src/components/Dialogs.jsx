@@ -70,10 +70,6 @@ export function GuideDialog({ open, onClose }) {
             <li>Facebook does not allow automated messages from a personal account and may restrict it. Keep the list to your real GCs.</li>
           </ul>
         </section>
-        <section>
-          <h3>Start by itself, or stop it</h3>
-          <p className="mute">In the eBlast folder, <code>npm run autostart:on</code> makes eBlast start hidden each time you log in to Windows, and <code>npm run autostart:off</code> stops it and removes the auto-start.</p>
-        </section>
       </div>
     </Modal>
   );

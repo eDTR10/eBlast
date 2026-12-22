@@ -35,7 +35,7 @@ export default function SendPanel({
           <p><b>The eBlast app is not running on this computer</b></p>
           <p className="mute">
             {hosted ? 'This page only shows the screen; sending happens from a small app on your computer. ' : ''}
-            Start it with <code>npm start</code> in the eBlast folder, or run <code>npm run autostart:on</code> once so it starts by itself. This page then reconnects.
+            Start it with <code>npm start</code> in the eBlast folder. This page then reconnects.
           </p>
         </div>
       )}
