@@ -9,7 +9,7 @@ const CHIP = {
   unknown: { cls: 'wait', text: 'Check Facebook login' },
 };
 
-export default function Header({ online, auth, busy, theme, onTheme, onLogin, onCheck, onGuide, onAdd, sheetUrl, onSheetSetup }) {
+export default function Header({ online, auth, busy, theme, onTheme, onLogin, onCheck, onGuide, onAdd, sheetUrl, onSheetSetup, setup, onSetup }) {
   const chip = online === false ? { cls: 'warn', text: 'eBlast app is not running' } : CHIP[auth?.state] || CHIP.unknown;
   // Clicking the chip fixes what it says: log in when logged out, check when unknown.
   const act = online === false || busy ? null : auth?.state === 'required' ? onLogin : auth?.state === 'unknown' || !auth ? onCheck : null;
@@ -29,6 +29,7 @@ export default function Header({ online, auth, busy, theme, onTheme, onLogin, on
         {act
           ? <button type="button" className={'chip ' + chip.cls} onClick={act}><i />{chip.text}</button>
           : <span className={'chip ' + chip.cls} role="status"><i />{chip.text}</span>}
+        <button type="button" className="hbtn" onClick={onSetup} title="Check what eBlast needs"><Icon name="check" size={16} />Setup {setup.doneCount}/{setup.total}</button>
         <button type="button" className="hbtn" onClick={onGuide}><Icon name="help" size={16} />Guide</button>
         <div className="theme" role="group" aria-label="Theme">
           <button type="button" aria-pressed={theme === 'light'} onClick={() => onTheme('light')}><Icon name="sun" size={16} />Light</button>

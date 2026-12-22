@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { DEV, DEV_PORT, DIST, PORT, SPEEDS, loadConfig } from './config.js';
-import { browserLabel, knownBrowser } from './browser.js';
+import { browserLabel, installedBrowsers, knownBrowser } from './browser.js';
 import { readSheet } from './sheet.js';
 import { state } from './state.js';
 import { checkLogin, collectGcs, getNames, login, send } from './tasks.js';
@@ -85,7 +85,7 @@ async function api(req, res, p) {
   const body = async () => { try { return await readJson(req); } catch { return null; } };
 
   if (p === '/api/status' && req.method === 'GET') {
-    return reply(res, 200, { busy: state.busy, auth: state.auth, job: state.job, names: state.names, collect: state.collect, sheetUrl: config.sheetUrl, browser: browserLabel(state.browserUsed || state.browser), speed: config.speed, speeds: Object.keys(SPEEDS) });
+    return reply(res, 200, { busy: state.busy, auth: state.auth, job: state.job, names: state.names, collect: state.collect, sheetUrl: config.sheetUrl, browser: browserLabel(state.browserUsed || state.browser), browsers: installedBrowsers(), speed: config.speed, speeds: Object.keys(SPEEDS) });
   }
   // Reads the LGU sheet (shared "anyone with the link"). Done here because browsers cannot read Google Sheets directly.
   if (p === '/api/sheet' && post) {

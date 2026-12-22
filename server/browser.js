@@ -25,6 +25,18 @@ const KNOWN = {
   vivaldi: { label: 'Vivaldi', paths: [...win('Vivaldi/Application/vivaldi.exe'), '/Applications/Vivaldi.app/Contents/MacOS/Vivaldi', '/usr/bin/vivaldi'] },
   opera: { label: 'Opera', paths: [...win('Opera/opera.exe', 'Programs/Opera/opera.exe'), '/Applications/Opera.app/Contents/MacOS/Opera', '/usr/bin/opera'] },
 };
+// Which of the supported browsers are installed (shown in the page's setup checklist). Cached for a minute.
+const APP_PATHS = {
+  edge: [...win('Microsoft/Edge/Application/msedge.exe'), '/Applications/Microsoft Edge.app', '/usr/bin/microsoft-edge'],
+  chrome: [...win('Google/Chrome/Application/chrome.exe'), '/Applications/Google Chrome.app', '/usr/bin/google-chrome'],
+};
+let seen = { at: 0, list: [] };
+export function installedBrowsers() {
+  if (Date.now() - seen.at < 60000) return seen.list;
+  const list = Object.entries(KNOWN).filter(([id, k]) => (k.channel ? APP_PATHS[id] : k.paths).some(x => fs.existsSync(x)) || (!k.channel && fs.existsSync(k.paths.find(x => x.endsWith('.app')) || ''))).map(([, k]) => k.label);
+  seen = { at: Date.now(), list };
+  return list;
+}
 export const browserLabel = id => KNOWN[id]?.label || '';
 export const knownBrowser = id => (KNOWN[id] ? id : '');
 

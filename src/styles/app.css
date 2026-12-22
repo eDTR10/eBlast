@@ -364,3 +364,21 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .install-modal .setupbox{margin:8px 0 0;border:0;padding:0;background:none}
 .install-modal h3.first-time{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
 .install-modal .setupbox>.btn.red{justify-self:start;padding:10px 18px;border-radius:10px;font-weight:700;border:0;background:var(--red,#e11d48);color:#fff;cursor:pointer}
+.setup-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.setup-head h2{margin:0}
+.setup-modal .meter{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.setup-modal .meter i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.stepper{list-style:none;margin:0 0 14px;padding:0}
+.sstep{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:16px}
+.sstep:not(:last-child)::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.sstep.done:not(:last-child)::before{background:var(--blue)}
+.sstep .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:2px solid var(--line);background:var(--card)}
+.sstep.now .dot{border-color:var(--blue);color:var(--blue)}
+.sstep.done .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.sstep.wait .sbody>b,.sstep.blocked .sbody>b{opacity:.65}
+.sstep .sextra{margin-top:8px;display:grid;gap:8px;justify-items:start}
+.sstep .sextra .btn{padding:9px 16px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.sstep .sextra .btn.red{background:var(--red,#e11d48);border-color:transparent;color:#fff}
+.sstep .sextra .install-steps,.sstep .sextra .install,.sstep .sextra .tabs{width:100%}
+.sstep .first-time{margin:6px 0 0}
+.setup-modal .row.end .grow{margin-right:auto}

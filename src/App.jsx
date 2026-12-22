@@ -12,7 +12,7 @@ import { useGcs } from './hooks/useGcs.js';
 import { useServer } from './hooks/useServer.js';
 import { useTheme } from './hooks/useTheme.js';
 import { api, HOSTED } from './lib/api.js';
-import InstallModal from './components/InstallModal.jsx';
+import SetupModal, { useSetup } from './components/SetupModal.jsx';
 import { copyText } from './lib/clipboard.js';
 import { missingFor, okLink, plural } from './lib/links.js';
 
@@ -29,6 +29,7 @@ export default function App() {
   const [ask, setAsk] = useState(null); // the "send to N GCs?" question
   const [guide, setGuide] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [setupOpen, setSetupOpen] = useState(false);
   const [addTab, setAddTab] = useState('sheet');
   const [dockClosed, setDockClosed] = useState(false);
   const [jobSeen, setJobSeen] = useState(false); // a send ran (or is running) in this visit
@@ -178,6 +179,13 @@ export default function App() {
   const run = (promise, fallback) => promise.then(refresh).catch(e => { say(e.login ? 'Log in to Facebook first.' : fallback + e.message); refresh(); });
   const logIn = () => run(api.post('login'), 'Could not open the browser: ');
   const checkLogin = () => run(api.post('auth/check'), 'Could not check: ');
+
+  // Setup checklist: opens once per visit while the app is not running (it can be closed, and reopened from the header).
+  const setup = useSetup({ online, auth, browsers: status?.browsers || [], hasGcs: allItems.length > 0 });
+  const autoSetup = useRef(false);
+  useEffect(() => {
+    if (online === false && !autoSetup.current) { autoSetup.current = true; setSetupOpen(true); }
+  }, [online]);
   const stop = () => { api.post('stop').catch(() => {}); if (sending) say('Stopping after this GC…'); };
   const collectGcs = () => { setCollectSeen(true); run(api.post('collect'), 'Could not collect: '); };
   const openAdd = tab => { setAddTab(tab); setAddOpen(true); };
@@ -310,6 +318,7 @@ export default function App() {
         online={online} auth={auth} busy={busy} theme={theme} onTheme={setTheme}
         onLogin={logIn} onCheck={checkLogin} onGuide={() => setGuide(true)}
         onAdd={() => openAdd('sheet')} sheetUrl={theSheet} onSheetSetup={() => openAdd('sheet')}
+        setup={setup} onSetup={() => setSetupOpen(true)}
       />
 
       {showBanner && <LoginBanner auth={auth} busy={busy} onLogin={logIn} onCancel={stop} />}
@@ -425,7 +434,10 @@ export default function App() {
         onSync={syncSheet}
         onCopyLinks={copyLinks}
       />
-      <InstallModal open={HOSTED && online === false} />
+      <SetupModal
+        open={setupOpen} onClose={() => setSetupOpen(false)} setup={setup} online={online} auth={auth} browsers={status?.browsers || []}
+        busy={busy} onLogin={logIn} onCheck={checkLogin} onAddGcs={() => openAdd('sheet')}
+      />
       <ConfirmDialog ask={ask} onYes={() => doSend(ask.todo)} onNo={() => setAsk(null)} />
       <GuideDialog open={guide} onClose={() => setGuide(false)} />
     </main>
