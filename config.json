@@ -1,0 +1,6 @@
+{
+  "speed": "balanced",
+  "blockMedia": true,
+  "sheetUrl": "",
+  "allowedOrigins": ["https://edtr10.github.io"]
+}

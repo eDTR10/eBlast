@@ -1,0 +1,24 @@
+{
+  "name": "eblast",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "eBlast: write one announcement and send it to your LGU Messenger group chats.",
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "build": "vite build",
+    "start": "node scripts/start.js",
+    "server": "node server/index.js",
+    "autostart:on": "node scripts/autostart.js on",
+    "autostart:off": "node scripts/autostart.js off"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.0.0"
+  }
+}

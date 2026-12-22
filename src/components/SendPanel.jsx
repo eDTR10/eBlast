@@ -1,0 +1,84 @@
+import { plural } from '../lib/links.js';
+
+const SPEEDS = [
+  { id: 'careful', label: 'Careful', hint: '5–10 s between GCs. Safest for your account.' },
+  { id: 'balanced', label: 'Balanced', hint: '3–6 s between GCs.' },
+  { id: 'fast', label: 'Fast', hint: '1–3 s between GCs. Facebook is more likely to flag the account.' },
+];
+
+// Step 3: pick the speed and send.
+export default function SendPanel({
+  left, selectedCount, allCount, selectedTodo, allTodo, resendCount, nextGc, scope,
+  automation, busy, sending, speed, onSpeed,
+  onSendAll, onSendSelected, onResendSelected, onStop, onOpenNext, notice, online, hosted,
+}) {
+  const pct = selectedCount ? (100 * (selectedCount - left)) / selectedCount : 0;
+  const nothing = !allCount;
+  return (
+    <section className="card step send">
+      <div className="step-head">
+        <span className="num">3</span>
+        <h2>Send</h2>
+        {scope && <span className="scope">{scope}</span>}
+      </div>
+
+      <div className="count">
+        <div className="big">{left}</div>
+        <p>{plural(left, 'GC').replace(/^\d+ /, '')} left of {selectedCount} selected</p>
+        <div className="bar" aria-hidden="true"><span style={{ width: pct + '%' }} /></div>
+      </div>
+
+      <p className="note-box"><b>Before you send:</b> the Facebook account eBlast uses must be <b>inside every group chat</b> you send to. If it is not, that GC cannot be found and fails with &quot;Not in this GC&quot;; add the account to it, then Resend.</p>
+
+      {online === false && (
+        <div className="setupbox">
+          <p><b>The eBlast app is not running on this computer</b></p>
+          <p className="mute">
+            {hosted ? 'This page only shows the screen; sending happens from a small app on your computer. ' : ''}
+            Start it with <code>npm start</code> in the eBlast folder, or run <code>setup.bat</code> once so it starts by itself. This page then reconnects.
+          </p>
+        </div>
+      )}
+
+      {automation && (
+        <>
+          <fieldset className="speed" disabled={sending}>
+            <legend>Speed</legend>
+            {SPEEDS.map(s => (
+              <label key={s.id} className={speed === s.id ? 'on' : ''} title={s.hint}>
+                <input type="radio" name="speed" value={s.id} checked={speed === s.id} onChange={() => onSpeed(s.id)} />{s.label}
+              </label>
+            ))}
+          </fieldset>
+          <p className="mute">{SPEEDS.find(s => s.id === speed)?.hint}</p>
+
+          {sending ? (
+            <button type="button" className="send-btn stop" onClick={onStop}>Stop sending</button>
+          ) : (
+            <>
+              <div className="send-row">
+                <button type="button" className="send-btn red" onClick={onSendAll} disabled={nothing || !!busy}>
+                  Send to all<small>{plural(allTodo, 'GC')}</small>
+                </button>
+                <button type="button" className="send-btn blue" onClick={onSendSelected} disabled={nothing || !!busy}>
+                  Send to selected<small>{plural(selectedTodo, 'GC')}</small>
+                </button>
+              </div>
+              <button type="button" className="resend-btn" onClick={onResendSelected} disabled={!resendCount || !!busy}>
+                Resend to selected<small>{plural(resendCount, 'GC')}, even if already sent</small>
+              </button>
+            </>
+          )}
+          <p className="mute">eBlast opens Messenger in its own browser window and sends for you. If Facebook is not logged in, it comes back here and asks you to log in first.</p>
+        </>
+      )}
+
+      {nextGc
+        ? <a className="btn next" href={nextGc.href} target="_blank" rel="noopener noreferrer" onClick={onOpenNext}>{nextGc.name ? 'Open ' + nextGc.name : 'Open next GC'} (copy message)</a>
+        : <span className="btn next off" aria-disabled="true">{nothing ? 'Add a GC first' : selectedCount ? 'All opened' : 'Select some GCs'}</span>}
+      <p className="mute tip">Or one at a time: this opens the GC with your message copied. Press <kbd>Ctrl</kbd>+<kbd>V</kbd>, then <kbd>Enter</kbd>.</p>
+
+      <p className="notice" role="status">{notice}</p>
+    </section>
+  );
+}
