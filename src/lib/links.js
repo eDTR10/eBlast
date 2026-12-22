@@ -1,10 +1,20 @@
 // Link and message helpers.
 
-// Accept only Messenger and Facebook https links. Returns the clean link, or null.
+// messenger.com/t/<id> is the same chat as facebook.com/messages/t/<id>, but messenger.com keeps its own login.
+// Chats are always opened on facebook.com, where the saved Facebook login works.
+export const openLink = href => {
+  try {
+    const u = new URL(href);
+    const m = /(^|\.)messenger\.com$/.test(u.hostname) && u.pathname.match(/^\/t\/(\d+)\/?$/);
+    return m ? 'https://www.facebook.com/messages/t/' + m[1] : href;
+  } catch { return href; }
+};
+
+// Accept only Messenger and Facebook https links. Returns the clean link (opened on facebook.com), or null.
 export const okLink = s => {
   try {
     const u = new URL(s);
-    return u.protocol === 'https:' && /(^|\.)(facebook\.com|messenger\.com|m\.me)$/.test(u.hostname) && u.pathname.length > 1 ? u.href : null;
+    return u.protocol === 'https:' && /(^|\.)(facebook\.com|messenger\.com|m\.me)$/.test(u.hostname) && u.pathname.length > 1 ? openLink(u.href) : null;
   } catch { return null; }
 };
 

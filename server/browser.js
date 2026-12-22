@@ -78,6 +78,8 @@ const GONE = "isn.t available|is not available|no longer available|can.t be foun
 // Throws LoginRequired when Facebook shows the login page, and NotInGroup when Messenger says the GC is not available
 // (checked after a short grace period, so a slow page is not mistaken for a missing GC).
 export async function openThread(page, link) {
+  // messenger.com/t/<id> keeps a separate login; the same chat opens on facebook.com with the saved login.
+  link = link.replace(/^https:\/\/(www\.)?messenger\.com\/t\/(\d+)\/?$/, 'https://www.facebook.com/messages/t/$2');
   await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 45000 });
   const start = Date.now();
   let found = '';
