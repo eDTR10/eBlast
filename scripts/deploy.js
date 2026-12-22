@@ -22,7 +22,8 @@ step('Pushing to GitHub (' + branch + ')');
 if (run('git', ['push', '-u', 'origin', branch]).status) fail('Push failed. Sign in to GitHub in this terminal (for example with "gh auth login"), then run deploy again.');
 
 step('Publishing the site to the gh-pages branch');
-if (run('npx', ['gh-pages', '-d', 'dist', '--dotfiles', '-m', 'Deploy site']).status) fail('Publishing the site failed. See the message above.');
+const { default: ghpages } = await import('gh-pages');
+await new Promise(done => ghpages.publish('dist', { dotfiles: true, message: 'Deploy site' }, err => (err ? fail('Publishing the site failed: ' + err.message) : done())));
 
 const repo = out(['remote', 'get-url', 'origin']).match(/github\.com[/:]([^/]+)\/([^/.]+)/);
 console.log('\n✓ Pushed. The site is published; GitHub Pages updates in about a minute.');

@@ -20,7 +20,7 @@ After changing the page, `npm run build` (or `npm start -- --build`) updates wha
 ## Hosted page (GitHub Pages)
 
 The screen is published at **https://edtr10.github.io/eBlast/** by the workflow in `.github/workflows/deploy.yml`
-(Settings > Pages > Source: GitHub Actions). A web page cannot drive your browser, so sending still happens in
+(Settings > Pages > Source: Deploy from a branch > gh-pages). A web page cannot drive your browser, so sending still happens in
 the small eBlast app on your computer: the hosted page finds it at `http://localhost:3000` (add `?port=4000`
 if you changed the port) and the browser asks once to let the site reach your computer. Only the sites listed in
 `allowedOrigins` in `config.json` may use the app, so other websites cannot send from your account.
