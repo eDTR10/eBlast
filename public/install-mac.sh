@@ -12,6 +12,7 @@ PLIST="$HOME/Library/LaunchAgents/com.eblast.app.plist"
 LOGDIR="$HOME/Library/Logs/eBlast"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+trap 'echo; echo " Something went wrong (see the message above). Check your internet connection and run the command again."' ERR
 
 # 1. Node.js (20 or newer). If it is missing, a private copy is put in ~/.eblast (no admin password needed).
 if command -v node >/dev/null 2>&1 && node -e 'process.exit(+process.versions.node.split(".")[0]>=20?0:1)'; then
