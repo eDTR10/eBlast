@@ -180,11 +180,13 @@ export default function App() {
   const logIn = () => run(api.post('login'), 'Could not open the browser: ');
   const checkLogin = () => run(api.post('auth/check'), 'Could not check: ');
 
-  // Setup checklist: opens once per visit while the app is not running (it can be closed, and reopened from the header).
+  // Setup checklist: opens by itself every time the app is not found: when the page opens, and again whenever the app
+  // goes away later (for example it stopped after the page sat idle). It can be closed, and reopened from the header.
   const setup = useSetup({ online, auth, browsers: status?.browsers || [], hasGcs: allItems.length > 0 });
-  const autoSetup = useRef(false);
+  const lastOnline = useRef(null);
   useEffect(() => {
-    if (online === false && !autoSetup.current) { autoSetup.current = true; setSetupOpen(true); }
+    if (online === false && lastOnline.current !== false) setSetupOpen(true);
+    lastOnline.current = online;
   }, [online]);
   const stop = () => { api.post('stop').catch(() => {}); if (sending) say('Stopping after this GC…'); };
   const collectGcs = () => { setCollectSeen(true); run(api.post('collect'), 'Could not collect: '); };
