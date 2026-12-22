@@ -58,6 +58,20 @@ function startApp() {
   a.remove();
 }
 
+function AppStart({ tried, start }) {
+  return (
+    <>
+      <p className="mute">eBlast sends from a small app on your computer. This page starts it for you, and it closes a few minutes after you leave the page.</p>
+      <button type="button" className="red btn" onClick={start}>Start eBlast</button>
+      <p className="mute">{tried ? 'Starting… if your browser asks to open "eBlast Launcher", click Allow (tick "Always allow"). This list updates by itself.' : 'Already installed? Click Start eBlast.'}</p>
+      <p className="first-time"><b>First time on this computer?</b> Install it once:</p>
+      <InstallSteps />
+    </>
+  );
+}
+
+const IS_MAC = /Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent);
+
 const MEMBER_KEY = 'blast:setup-member';
 const readMember = () => { try { return localStorage.getItem(MEMBER_KEY) === '1'; } catch { return false; } };
 
@@ -93,13 +107,15 @@ export default function SetupModal({ open, onClose, setup, online, auth, browser
   const current = steps.findIndex(x => !x.done);
 
   const body = {
-    app: !steps[0].done && (
+    app: (
       <>
-        <p className="mute">eBlast sends from a small app on your computer. This page starts it for you, and it closes a few minutes after you leave the page.</p>
-        <button type="button" className="red btn" onClick={start}>Start eBlast</button>
-        <p className="mute">{tried ? 'Starting… if your browser asks to open "eBlast Launcher", click Allow (tick "Always allow"). This list updates by itself.' : 'Already installed? Click Start eBlast.'}</p>
-        <p className="first-time"><b>First time on this computer?</b> Install it once:</p>
-        <InstallSteps />
+        <p className="mute appname">
+          {IS_MAC
+            ? <>Find it in <b>Activity Monitor</b> as <b>node</b>.</>
+            : <>Find it in <b>Task Manager</b> as <b>Node.js JavaScript Runtime</b> (<code>node.exe</code> in the Details tab).</>}
+          {' '}It runs only while this page is open.
+        </p>
+        {!steps[0].done && <AppStart tried={tried} start={start} />}
       </>
     ),
     browser: online === true && !steps[1].done && (
