@@ -360,3 +360,5 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .install .tabs{margin:2px 0}
 .install .cmd{display:block;grid-column:2;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 8%,var(--card));border:1px solid var(--line);font-size:12px;overflow-wrap:anywhere;user-select:all}
 .install kbd{font-size:12px}
+.install-modal{max-width:560px;width:calc(100% - 32px);max-height:92vh;overflow:auto}
+.install-modal .setupbox{margin:8px 0 0;border:0;padding:0;background:none}

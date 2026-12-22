@@ -12,6 +12,7 @@ import { useGcs } from './hooks/useGcs.js';
 import { useServer } from './hooks/useServer.js';
 import { useTheme } from './hooks/useTheme.js';
 import { api, HOSTED } from './lib/api.js';
+import InstallModal from './components/InstallModal.jsx';
 import { copyText } from './lib/clipboard.js';
 import { missingFor, okLink, plural } from './lib/links.js';
 
@@ -424,6 +425,7 @@ export default function App() {
         onSync={syncSheet}
         onCopyLinks={copyLinks}
       />
+      <InstallModal open={HOSTED && online === false} />
       <ConfirmDialog ask={ask} onYes={() => doSend(ask.todo)} onNo={() => setAsk(null)} />
       <GuideDialog open={guide} onClose={() => setGuide(false)} />
     </main>
