@@ -357,3 +357,6 @@ dialog::backdrop{background:rgb(10 15 30/.55);backdrop-filter:blur(2px)}
 .install-steps li>*:not(:first-child){grid-column:2}
 .install-steps .btn{display:inline-block;justify-self:start;padding:9px 16px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:inherit;background:transparent;cursor:pointer}
 .install-steps .btn.red{background:var(--red,#e11d48);border-color:transparent;color:#fff}
+.install .tabs{margin:2px 0}
+.install .cmd{display:block;grid-column:2;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--blue) 8%,var(--card));border:1px solid var(--line);font-size:12px;overflow-wrap:anywhere;user-select:all}
+.install kbd{font-size:12px}

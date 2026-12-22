@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { plural } from '../lib/links.js';
 
 const SPEEDS = [
@@ -7,6 +8,53 @@ const SPEEDS = [
 ];
 
 // Step 3: pick the speed and send.
+const MAC_CMD = 'curl -fsSL ' + new URL('install-mac.sh', location.href.split(/[?#]/)[0]).href + ' | bash';
+
+// One-time setup shown on the hosted page when the app on this computer is not running.
+function Installer() {
+  const [os, setOs] = useState(/Mac/i.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent) ? 'mac' : 'win');
+  const [copied, setCopied] = useState(false);
+  const copy = async () => { try { await navigator.clipboard.writeText(MAC_CMD); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* the command is shown to copy by hand */ } };
+  return (
+    <div className="setupbox install">
+      <p><b>One-time setup: install the eBlast app</b></p>
+      <p className="mute">This page only shows the screen. Sending happens from a small app on your computer. Installing takes about a minute and only needs to be done once.</p>
+      <div className="tabs" role="tablist" aria-label="Your computer">
+        {[['win', 'Windows'], ['mac', 'Mac']].map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={os === k} className={os === k ? 'on' : ''} onClick={() => setOs(k)}>{label}</button>
+        ))}
+      </div>
+      {os === 'win' ? (
+        <ol className="install-steps">
+          <li>
+            <span>Click <b>Download Installer</b>.</span>
+            <a className="red btn" href={import.meta.env.BASE_URL + 'eBlast-Installer.bat'} download="eBlast-Installer.bat">Download Installer</a>
+          </li>
+          <li><span>Open the downloaded file and let it finish. If Windows or your browser warns about it, choose <b>Keep</b> / <b>Run anyway</b>.</span></li>
+          <li>
+            <span>When it says <b>Done</b>, click <b>REFRESH</b>.</span>
+            <button type="button" className="btn" onClick={() => location.reload()}>REFRESH</button>
+          </li>
+        </ol>
+      ) : (
+        <ol className="install-steps">
+          <li><span>Open <b>Terminal</b> (press <kbd>⌘</kbd> + <kbd>Space</kbd>, type Terminal, press Enter).</span></li>
+          <li>
+            <span>Click <b>Copy command</b>, paste it in Terminal (<kbd>⌘</kbd> + <kbd>V</kbd>) and press Enter.</span>
+            <code className="cmd">{MAC_CMD}</code>
+            <button type="button" className="red btn" onClick={copy}>{copied ? 'Copied!' : 'Copy command'}</button>
+          </li>
+          <li>
+            <span>When it says <b>Done</b>, click <b>REFRESH</b>.</span>
+            <button type="button" className="btn" onClick={() => location.reload()}>REFRESH</button>
+          </li>
+        </ol>
+      )}
+      <p className="mute">This page also reconnects by itself once the app is running. You need Edge, Chrome or Brave installed to send.</p>
+    </div>
+  );
+}
+
 export default function SendPanel({
   left, selectedCount, allCount, selectedTodo, allTodo, resendCount, nextGc, scope,
   automation, busy, sending, speed, onSpeed,
@@ -30,24 +78,7 @@ export default function SendPanel({
 
       <p className="note-box"><b>Before you send:</b> the Facebook account eBlast uses must be <b>inside every group chat</b> you send to. If it is not, that GC cannot be found and fails with &quot;Not in this GC&quot;; add the account to it, then Resend.</p>
 
-      {online === false && hosted && (
-        <div className="setupbox install">
-          <p><b>One-time setup: install the eBlast app</b></p>
-          <p className="mute">This page only shows the screen. Sending happens from a small app on your computer. Installing takes about a minute and only needs to be done once.</p>
-          <ol className="install-steps">
-            <li>
-              <span>Click <b>Download Installer</b>.</span>
-              <a className="red btn" href={import.meta.env.BASE_URL + 'eBlast-Installer.bat'} download="eBlast-Installer.bat">Download Installer</a>
-            </li>
-            <li><span>Open the downloaded file and let it finish. If Windows or your browser warns about it, choose <b>Keep</b> / <b>Run anyway</b>.</span></li>
-            <li>
-              <span>When it says <b>Done</b>, click <b>REFRESH</b>.</span>
-              <button type="button" className="btn" onClick={() => location.reload()}>REFRESH</button>
-            </li>
-          </ol>
-          <p className="mute">Windows only for now. This page also reconnects by itself once the app is running.</p>
-        </div>
-      )}
+      {online === false && hosted && <Installer />}
       {online === false && !hosted && (
         <div className="setupbox">
           <p><b>The eBlast app is not running on this computer</b></p>
