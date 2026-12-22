@@ -111,8 +111,8 @@ export default function SetupModal({ open, onClose, setup, online, auth, browser
       <>
         <p className="mute appname">
           {IS_MAC
-            ? <>Find it in <b>Activity Monitor</b> as <b>node</b>.</>
-            : <>Find it in <b>Task Manager</b> as <b>Node.js JavaScript Runtime</b> (<code>node.exe</code> in the Details tab).</>}
+            ? <>Find it in <b>Activity Monitor</b> as <b>eBlast</b>.</>
+            : <>Find it in <b>Task Manager</b> as <b>eBlast</b> (<code>eBlast.exe</code> in the Details tab).</>}
           {' '}It runs only while this page is open.
         </p>
         {!steps[0].done && <AppStart tried={tried} start={start} />}

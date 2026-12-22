@@ -16,6 +16,26 @@ if (!win && !mac) { console.log('The launcher is only set up for Windows and mac
 
 const logDir = process.env.EBLAST_LOG_DIR || (win ? path.join(process.env.LOCALAPPDATA || root, 'eblast') : path.join(os.homedir(), 'Library', 'Logs', 'eBlast'));
 const log = path.join(logDir, 'server.log');
+// A private copy of Node named "eBlast", so Task Manager / Activity Monitor show "eBlast" instead of "Node.js JavaScript Runtime".
+// On Windows the copy's built-in description is changed too (that is what the Processes tab shows). Falls back to plain node.
+const exeDir = win ? logDir : path.join(os.homedir(), 'Library', 'Application Support', 'eBlast');
+const exePath = path.join(exeDir, win ? 'eBlast.exe' : 'eBlast');
+async function runtime() {
+  try {
+    fs.mkdirSync(exeDir, { recursive: true });
+    if (running()) stop(true); // a running copy cannot be overwritten
+    fs.copyFileSync(process.execPath, exePath);
+    if (!win) fs.chmodSync(exePath, 0o755);
+    if (win) {
+      try {
+        const { rcedit } = await import('rcedit');
+        await rcedit(exePath, { 'version-string': { FileDescription: 'eBlast', ProductName: 'eBlast', InternalName: 'eBlast', OriginalFilename: 'eBlast.exe', CompanyName: 'eBlast', LegalCopyright: '' } });
+      } catch { /* the name in the Details tab still works */ }
+    }
+    execFileSync(exePath, ['-v'], { stdio: 'ignore' }); // make sure the copy runs; if not, use node itself
+    return exePath;
+  } catch { fs.rmSync(exePath, { force: true }); return process.execPath; }
+}
 const ENV = { NO_OPEN: '1', EBLAST_IDLE_EXIT: '1', PORT: String(port) };
 
 function running() {
@@ -25,15 +45,15 @@ function running() {
         .find(l => new RegExp(`(127\\.0\\.0\\.1|0\\.0\\.0\\.0):${port}\\s+\\S+\\s+LISTENING`).test(l));
       if (!line) return null;
       const pid = line.trim().split(/\s+/).pop();
-      return /node\.exe/i.test(execSync(`tasklist /FI "PID eq ${pid}" /FO CSV /NH`, { encoding: 'utf8' })) ? pid : null;
+      return /(node|eBlast)\.exe/i.test(execSync(`tasklist /FI "PID eq ${pid}" /FO CSV /NH`, { encoding: 'utf8' })) ? pid : null;
     }
     return execSync(`lsof -ti tcp:${port} -sTCP:LISTEN`, { encoding: 'utf8' }).trim().split('\n')[0] || null;
   } catch { return null; }
 }
-const stop = () => {
+const stop = quiet => {
   const pid = running();
   if (!pid) return;
-  try { win ? execSync(`taskkill /PID ${pid} /F`, { stdio: 'ignore' }) : process.kill(Number(pid)); console.log('Stopped eBlast.'); }
+  try { win ? execSync(`taskkill /PID ${pid} /F`, { stdio: 'ignore' }) : process.kill(Number(pid)); if (!quiet) console.log('Stopped eBlast.'); }
   catch { console.log('Could not stop eBlast. Close the node process in Task Manager / Activity Monitor.'); }
 };
 
@@ -44,10 +64,10 @@ const q = s => s.replace(/"/g, '""');
 const startup = win ? path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup') : '';
 const KEY = 'HKCU\\Software\\Classes\\eblast';
 
-function winOn() {
+function winOn(exe) {
   fs.mkdirSync(logDir, { recursive: true });
   // A .cmd file avoids nested quoting; the .vbs only runs it without a window.
-  fs.writeFileSync(cmdFile, ['@echo off', `cd /d "${root}"`, 'set NO_OPEN=1', 'set EBLAST_IDLE_EXIT=1', `set PORT=${port}`, `"${process.execPath}" server/index.js >> "${log}" 2>&1`, ''].join('\r\n'));
+  fs.writeFileSync(cmdFile, ['@echo off', `cd /d "${root}"`, 'set NO_OPEN=1', 'set EBLAST_IDLE_EXIT=1', `set PORT=${port}`, `"${exe}" server/index.js >> "${log}" 2>&1`, ''].join('\r\n'));
   fs.writeFileSync(vbs, ['\' Starts eBlast hidden. Run by the eblast:// link. Made by: npm run launcher:on', 'CreateObject("WScript.Shell").Run "' + q('"' + cmdFile + '"') + '", 0, False', ''].join('\r\n'));
   const reg = (...a) => execFileSync('reg', ['add', ...a, '/f'], { stdio: 'ignore' });
   reg(KEY, '/ve', '/d', 'URL:eBlast Launcher');
@@ -68,10 +88,10 @@ const APP = path.join(os.homedir(), 'Applications', 'eBlast Launcher.app');
 const OLD_PLIST = path.join(os.homedir(), 'Library', 'LaunchAgents', 'com.eblast.app.plist');
 const LSREGISTER = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 
-function macOn() {
+function macOn(exe) {
   fs.mkdirSync(logDir, { recursive: true });
   fs.mkdirSync(path.dirname(APP), { recursive: true });
-  const sh = `cd '${root}' && NO_OPEN=1 EBLAST_IDLE_EXIT=1 PORT=${port} nohup '${process.execPath}' server/index.js >> '${log}' 2>&1 &`;
+  const sh = `cd '${root}' && NO_OPEN=1 EBLAST_IDLE_EXIT=1 PORT=${port} nohup '${exe}' server/index.js >> '${log}' 2>&1 &`;
   const esc = s => s.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   fs.rmSync(APP, { recursive: true, force: true });
   execFileSync('osacompile', ['-o', APP,
@@ -92,11 +112,14 @@ function macOn() {
 function macOff() { fs.rmSync(APP, { recursive: true, force: true }); }
 
 if (mode === 'on') {
-  win ? winOn() : macOn();
+  const exe = await runtime();
+  win ? winOn(exe) : macOn(exe);
+  if (exe !== process.execPath) console.log('It shows up as "' + (win ? 'eBlast' : 'eBlast') + '" in ' + (win ? 'Task Manager' : 'Activity Monitor') + '.');
   console.log('Done. eBlast now starts by itself when you open the eBlast page, and closes a few minutes after you leave it.');
   console.log('Log file: ' + log);
 } else if (mode === 'off') {
   win ? winOff() : macOff();
   stop();
+  fs.rmSync(exePath, { force: true });
   console.log('The eBlast launcher is removed.');
 } else console.log('Use: npm run launcher:on  or  npm run launcher:off');
