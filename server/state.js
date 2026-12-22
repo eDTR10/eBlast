@@ -1,5 +1,7 @@
 // Everything the page can see. One task (send, names, collect, login, check) runs at a time.
 export const state = {
+  browser: '', // browser id the page is open in (edge, chrome, brave...)
+  browserUsed: '',
   busy: null, // 'send' | 'names' | 'collect' | 'login' | 'check' | null
   stop: false,
   // Facebook session: unknown | ok | required | logging-in

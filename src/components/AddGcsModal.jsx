@@ -141,7 +141,7 @@ export default function AddGcsModal({
             <form onSubmit={submit}>
               <h3>{editing ? 'Edit GC link' : 'Paste links'}</h3>
               <ol className="steps">
-                <li>Open Microsoft Edge and go to facebook.com/messages.</li>
+                <li>Open your browser and go to facebook.com/messages.</li>
                 <li>Open the GC, then copy the link from the address bar.</li>
                 <li>Paste it here, one GC link per line, then click Save to list.</li>
               </ol>

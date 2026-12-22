@@ -6,6 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { DEV, DEV_PORT, DIST, PORT, SPEEDS, loadConfig } from './config.js';
+import { browserLabel, knownBrowser } from './browser.js';
 import { readSheet } from './sheet.js';
 import { state } from './state.js';
 import { checkLogin, collectGcs, getNames, login, send } from './tasks.js';
@@ -71,15 +72,18 @@ async function api(req, res, p) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Private-Network': 'true', 'Access-Control-Max-Age': '600' });
+      res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type, X-Eblast-Browser', 'Access-Control-Allow-Private-Network': 'true', 'Access-Control-Max-Age': '600' });
       return res.end();
     }
   }
+  // The page says which browser it is open in, so eBlast drives that same browser.
+  const hint = knownBrowser(String(req.headers['x-eblast-browser'] || ''));
+  if (hint) state.browser = hint;
   const post = req.method === 'POST';
   const body = async () => { try { return await readJson(req); } catch { return null; } };
 
   if (p === '/api/status' && req.method === 'GET') {
-    return reply(res, 200, { busy: state.busy, auth: state.auth, job: state.job, names: state.names, collect: state.collect, sheetUrl: config.sheetUrl, speed: config.speed, speeds: Object.keys(SPEEDS) });
+    return reply(res, 200, { busy: state.busy, auth: state.auth, job: state.job, names: state.names, collect: state.collect, sheetUrl: config.sheetUrl, browser: browserLabel(state.browserUsed || state.browser), speed: config.speed, speeds: Object.keys(SPEEDS) });
   }
   // Reads the LGU sheet (shared "anyone with the link"). Done here because browsers cannot read Google Sheets directly.
   if (p === '/api/sheet' && post) {

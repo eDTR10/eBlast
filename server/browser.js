@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { loadConfig } from './config.js';
-import { short, sleep } from './state.js';
+import { short, sleep, state } from './state.js';
 
 export const BOX = '[aria-label="Message"][contenteditable="true"], div[role="textbox"][contenteditable="true"]';
 export const LOGIN_FORM = 'input[name="email"], input[name="pass"]';
@@ -15,14 +15,35 @@ export class LoginRequired extends Error {
   }
 }
 
+// The browser the person opened eBlast in (sent by the page). Chromium browsers can be driven; Firefox/Safari cannot.
+const home = process.env.LOCALAPPDATA || '', pf = process.env.ProgramFiles || 'C:/Program Files', pf86 = process.env['ProgramFiles(x86)'] || 'C:/Program Files (x86)';
+const win = (...parts) => [pf, pf86, home].map(b => b + '/' + parts.join('/'));
+const KNOWN = {
+  edge: { label: 'Edge', channel: 'msedge' },
+  chrome: { label: 'Chrome', channel: 'chrome' },
+  brave: { label: 'Brave', paths: [...win('BraveSoftware/Brave-Browser/Application/brave.exe'), '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', '/usr/bin/brave-browser', '/usr/bin/brave'] },
+  vivaldi: { label: 'Vivaldi', paths: [...win('Vivaldi/Application/vivaldi.exe'), '/Applications/Vivaldi.app/Contents/MacOS/Vivaldi', '/usr/bin/vivaldi'] },
+  opera: { label: 'Opera', paths: [...win('Opera/opera.exe', 'Programs/Opera/opera.exe'), '/Applications/Opera.app/Contents/MacOS/Opera', '/usr/bin/opera'] },
+};
+export const browserLabel = id => KNOWN[id]?.label || '';
+export const knownBrowser = id => (KNOWN[id] ? id : '');
+
 // headless: true is only for quick checks (reading cookies); real work uses a visible window.
+// Tries the person's own browser first, then Edge, then Chrome. Each browser keeps its own saved Facebook login.
 export async function launch({ headless = false, blockMedia = false } = {}) {
   const cfg = loadConfig();
-  fs.mkdirSync(cfg.profileDir, { recursive: true });
+  const pref = knownBrowser(state.browser);
+  const order = [...new Set([pref, 'edge', 'chrome'].filter(Boolean))];
   let last;
-  for (const channel of ['msedge', 'chrome']) {
+  for (const id of order) {
+    const k = KNOWN[id];
+    const exe = k.channel ? null : k.paths.find(x => fs.existsSync(x));
+    if (!k.channel && !exe) { last = new Error(k.label + ' was not found'); continue; }
+    const dir = id === 'edge' ? cfg.profileDir : cfg.profileDir + '-' + id; // Edge keeps the original profile so existing logins survive
+    fs.mkdirSync(dir, { recursive: true });
     try {
-      const ctx = await chromium.launchPersistentContext(cfg.profileDir, { channel, headless, viewport: headless ? { width: 1200, height: 800 } : null });
+      const ctx = await chromium.launchPersistentContext(dir, { ...(k.channel ? { channel: k.channel } : { executablePath: exe }), headless, viewport: headless ? { width: 1200, height: 800 } : null });
+      state.browserUsed = id;
       if (blockMedia && cfg.blockMedia) {
         // Pictures, video and fonts are not needed to type and send, and loading them is most of the wait.
         await ctx.route('**/*', route => (['image', 'media', 'font'].includes(route.request().resourceType()) ? route.abort() : route.continue()));
@@ -30,7 +51,7 @@ export async function launch({ headless = false, blockMedia = false } = {}) {
       return ctx;
     } catch (e) { last = e; }
   }
-  throw new Error('Could not open Edge or Chrome. Close any window eBlast opened before and try again. (' + short(last) + ')');
+  throw new Error('Could not open ' + (pref ? KNOWN[pref].label + ', Edge or Chrome' : 'Edge or Chrome') + '. Close any window eBlast opened before and try again. (' + short(last) + ')');
 }
 
 // Fast check, no page needed: Facebook keeps a c_user and xs cookie while logged in.

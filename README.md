@@ -12,7 +12,7 @@ automatic GC collecting, a Google Sheet of LGUs, and separate V1 / V2 messages.
 Or double-click `setup.bat` once: it installs, builds and makes eBlast start by itself (hidden) each time
 you log in to Windows. Stop that with `npm run autostart:off`.
 
-Needs Node 20+ and Microsoft Edge (or Google Chrome).
+Needs Node 20+ and a Chromium browser (Edge, Chrome, Brave, Vivaldi or Opera). eBlast opens the same browser you opened the page in, with its own saved Facebook login per browser. A web page cannot control tabs you already have open, so it opens its own window. Firefox and Safari cannot be driven; Edge or Chrome is used instead.
 
 For development: `npm run dev` (Vite page on :5173 with hot reload, server on :3000 restarting on edits).
 After changing the page, `npm run build` (or `npm start -- --build`) updates what `npm start` serves.

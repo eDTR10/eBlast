@@ -6,8 +6,19 @@ export const HOSTED = !LOCAL;
 const BASE = LOCAL ? '' : 'http://localhost:' + (+new URLSearchParams(location.search).get('port') || 3000);
 const reach = LOCAL ? {} : { targetAddressSpace: 'loopback' };
 
+// Which browser this page is open in, so the app on the computer opens that same browser.
+const BROWSER = (() => {
+  const ua = navigator.userAgent, brands = (navigator.userAgentData?.brands || []).map(b => b.brand).join(' ');
+  if (navigator.brave) return 'brave';
+  if (/Edg\//.test(ua)) return 'edge';
+  if (/OPR\/|Opera/.test(ua)) return 'opera';
+  if (/Vivaldi/.test(ua) || /Vivaldi/.test(brands)) return 'vivaldi';
+  if (/Chrome\//.test(ua)) return 'chrome';
+  return '';
+})();
+
 async function request(path, options = {}) {
-  const res = await fetch(BASE + '/api/' + path, { ...options, ...reach });
+  const res = await fetch(BASE + '/api/' + path, { ...options, headers: { ...options.headers, 'X-Eblast-Browser': BROWSER }, ...reach });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.error || 'Something went wrong.');
