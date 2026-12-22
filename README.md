@@ -9,7 +9,7 @@ automatic GC collecting, a Google Sheet of LGUs, and separate V1 / V2 messages.
     npm install          (first time only)
     npm start            builds the page the first time, then opens http://localhost:3000
 
-To make it start by itself each time you log in to Windows, run `npm run autostart:on` (stop it with `npm run autostart:off`).
+The hosted page starts the app by itself when you open it (`npm run launcher:on` sets that up; the installers do it for you). The app closes a few minutes after the page is closed. Remove the launcher with `npm run launcher:off`.
 
 Needs Node 20+ and a Chromium browser (Edge, Chrome, Brave, Vivaldi or Opera). eBlast opens the same browser you opened the page in, with its own saved Facebook login per browser. A web page cannot control tabs you already have open, so it opens its own window. Firefox and Safari cannot be driven; Edge or Chrome is used instead.
 
@@ -90,7 +90,7 @@ One at a time still works: **Open** on a GC copies the message and opens the GC,
       scripts/
         dev.js              npm run dev: server + Vite
         start.js            npm start: build if needed, run the server
-        autostart.js        start eBlast with Windows on/off
+        launcher.js         lets the web page start the app on demand (eblast:// link)
       server/               Node, no framework
         index.js            HTTP: API, uploads, serves dist/; only reachable from this computer
         config.js           ports, speeds, config.json

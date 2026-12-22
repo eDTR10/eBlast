@@ -8,8 +8,6 @@ if [ "$(uname)" != "Darwin" ]; then echo " This installer is for macOS."; exit 1
 
 DIR="${EBLAST_DIR:-$HOME/Library/Application Support/eBlast-app}"
 NODE_HOME="$HOME/.eblast/node"
-PLIST="$HOME/Library/LaunchAgents/com.eblast.app.plist"
-LOGDIR="$HOME/Library/Logs/eBlast"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 trap 'echo; echo " Something went wrong (see the message above). Check your internet connection and run the command again."' ERR
@@ -40,27 +38,12 @@ cp -R "$TMP/eBlast-main/." "$DIR/"
 echo "[3/4] Installing (this can take a minute)..."
 ( cd "$DIR" && PATH="$(dirname "$NODE"):$PATH" npm install --omit=dev --no-audit --no-fund --loglevel=error )
 
-# 4. Start it now, and every time you log in
+# 4. Let the eBlast page start the app when you open it, and start it now
 echo "[4/4] Starting eBlast..."
 if [ "$EBLAST_NO_AUTOSTART" = "1" ]; then
-  echo " (Auto-start skipped)"
+  echo " (Launcher skipped)"
 else
-  mkdir -p "$HOME/Library/LaunchAgents" "$LOGDIR"
-  cat > "$PLIST" <<PL
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-  <key>Label</key><string>com.eblast.app</string>
-  <key>ProgramArguments</key><array><string>$NODE</string><string>$DIR/server/index.js</string></array>
-  <key>WorkingDirectory</key><string>$DIR</string>
-  <key>EnvironmentVariables</key><dict><key>NO_OPEN</key><string>1</string><key>PORT</key><string>3000</string></dict>
-  <key>RunAtLoad</key><true/>
-  <key>StandardOutPath</key><string>$LOGDIR/server.log</string>
-  <key>StandardErrorPath</key><string>$LOGDIR/server.log</string>
-</dict></plist>
-PL
-  launchctl unload "$PLIST" >/dev/null 2>&1 || true
-  launchctl load -w "$PLIST"
+  ( cd "$DIR" && PATH="$(dirname "$NODE"):$PATH" node scripts/launcher.js on )
 fi
 
 echo

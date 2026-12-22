@@ -5,6 +5,7 @@ echo.
 echo  eBlast Installer
 echo  ----------------
 echo  Installs the small eBlast app on this computer so the eBlast web page can send for you.
+echo  It starts only when you open the eBlast page and closes a few minutes after you leave it.
 echo.
 
 if not defined EBLAST_DIR set "EBLAST_DIR=%LOCALAPPDATA%\eBlast-app"
@@ -61,12 +62,12 @@ if errorlevel 1 (
   exit /b 1
 )
 
-rem 4. Start it now, and every time you log in to Windows
+rem 4. Let the eBlast page start the app when you open it, and start it now
 echo [4/4] Starting eBlast...
 if /i "%EBLAST_NO_AUTOSTART%"=="1" (
   echo  ^(Auto-start skipped^)
 ) else (
-  call node scripts\autostart.js on
+  call node scripts\launcher.js on
 )
 popd
 

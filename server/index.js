@@ -62,7 +62,9 @@ function readJson(req) {
 const BUSY = { error: 'Busy. Wait until the current task in the browser finishes.' };
 
 // ---------- API ----------
+let lastSeen = Date.now(); // the last time the page talked to us
 async function api(req, res, p) {
+  lastSeen = Date.now();
   // Block other websites from using this server (they would send messages from your account).
   if (!hosts.has(req.headers.host)) return reply(res, 403, { error: 'Forbidden' });
   const origin = req.headers.origin;
@@ -180,6 +182,11 @@ http.createServer((req, res) => {
   const url = `http://localhost:${PORT}`;
   console.log(`eBlast running at ${url}  (Ctrl+C to stop)`);
   if (config.allowedOrigins.length) console.log('Also usable from: ' + config.allowedOrigins.join(', '));
+  // Started by the page's launcher: quit a few minutes after the page is closed (never in the middle of a task).
+  if (process.env.EBLAST_IDLE_EXIT) {
+    const limit = (Number(process.env.EBLAST_IDLE_MINUTES) || 5) * 60000;
+    setInterval(() => { if (!state.busy && Date.now() - lastSeen > limit) { console.log('The page was closed, so eBlast is stopping.'); process.exit(0); } }, 15000);
+  }
   // Quick, invisible check so the page can say right away whether Facebook is logged in.
   checkLogin();
   if (process.env.NO_OPEN || DEV) return;

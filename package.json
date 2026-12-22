@@ -10,8 +10,8 @@
     "deploy": "node scripts/deploy.js",
     "start": "node scripts/start.js",
     "server": "node server/index.js",
-    "autostart:on": "node scripts/autostart.js on",
-    "autostart:off": "node scripts/autostart.js off"
+    "launcher:on": "node scripts/launcher.js on",
+    "launcher:off": "node scripts/launcher.js off"
   },
   "dependencies": {
     "playwright-core": "^1.66.1"
